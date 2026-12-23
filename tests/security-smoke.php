@@ -31,6 +31,20 @@ function ensure( $condition, $message ) {
         exit( 1 );
     }
 }
+function get_site_url( $blog_id = null ) {
+    return $blog_id === 2 ? 'https://0.example.test/shop/0/' : 'https://example.test/shop/';
+}
+function wp_generate_password( $length, $special_chars ) { return str_repeat( 'a', $length ); }
+
+ensure( trasloco_archive_folder() === 'example.test-shop', 'ignore empty path segments' );
+ensure( trasloco_archive_folder( 2 ) === '0.example.test-shop-0', 'keep a zero directory in the archive folder' );
+ensure( strpos( trasloco_archive_file( 2 ), '0.example.test-shop-0-' ) === 0, 'keep a zero directory in the archive filename' );
+foreach ( array( 'bucket', 'vault', 'project', 'share' ) as $kind ) {
+    $helper = 'trasloco_archive_' . $kind;
+    ensure( $helper() === 'example-test-shop', 'ordinary archive ' . $kind );
+    ensure( $helper( 2 ) === '0-example-test-shop-0', 'keep zero host and path components in archive ' . $kind );
+}
+
 function denied( $token, $scope ) {
     try {
         trasloco_verify_operation_token( $token, $scope );
